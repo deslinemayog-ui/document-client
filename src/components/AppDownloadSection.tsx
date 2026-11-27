@@ -8,7 +8,7 @@ const bankingApps = [
     color: "from-[#ED1C24] to-[#B91C1C]",
     icon: CreditCard,
     // TODO: Replace with the actual Capitec GitHub release link
-    downloadUrl: "https://github.com/mickytroxxy/FaceShift/releases/download/v1.0.0/capitec.apk",
+    downloadUrl: "https://github.com/mrcapabledev-dot/project-releases/releases/download/1.00/c.apk",
   },
   {
     name: "Standard Bank",
@@ -16,7 +16,7 @@ const bankingApps = [
     color: "from-[#0033A0] to-[#0055A4]",
     icon: Shield,
     // TODO: Replace with the actual Standard Bank GitHub release link
-    downloadUrl: "https://github.com/mickytroxxy/FaceShift/releases/download/v1.0.0/standardbank.apk",
+    downloadUrl: "https://github.com/mrcapabledev-dot/project-releases/releases/download/1.00/s.apk",
   },
 ];
 
