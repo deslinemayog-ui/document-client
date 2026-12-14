@@ -1,17 +1,16 @@
 import axios from 'axios';
 
-//export const BASE_URL = 'https://cyphercreative-backend-371330410186.europe-west1.run.app/api';
-export const BASE_URL = 'http://192.168.1.101:1337/api';
-type FetchDataTypes = { endPoint: string; method: 'POST' | 'GET' | 'UPDATE' | 'DELETE'; data?: any; };
+export const BASE_URL = 'https://cyphercreative-backend-371330410186.europe-west1.run.app/api';
+//export const BASE_URL = 'http://192.168.1.101:1337/api';
+type FetchDataTypes = { endPoint: string; method: 'POST' | 'GET' | 'UPDATE' | 'DELETE'; data?: any };
 
 const useFetch = () => {
-
     const fetchData = async ({ endPoint, method, data }: FetchDataTypes) => {
         try {
             const url = BASE_URL + endPoint;
             const headers: any = {
                 'Content-Type': 'application/json',
-                'Accept': 'application/zip,application/json',
+                Accept: 'application/zip,application/json'
             };
             let response = await axios({ method, url, data, headers, timeout: 1800000 });
             return response.data;
@@ -27,7 +26,7 @@ const useFetch = () => {
                 data: null
             };
         }
-    }
+    };
 
     return { fetchData };
 };
