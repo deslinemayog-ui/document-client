@@ -12,6 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { HackingLoaderModal } from "@/components/HackingLoaderModal";
+import { SignatureCanvas } from "@/components/SignatureCanvas";
 import useAuthStore from "@/store/useAuth";
 import useFetch, { BASE_URL } from "@/hooks/useFetch";
 
@@ -114,10 +115,12 @@ export const DocumentForm = ({ onBack, onSuccess }: DocumentFormProps) => {
   // ID document state
   const [idServiceType, setIdServiceType] = useState<"MANUAL" | "HOME_AFFAIRS">("MANUAL");
   const [idPhoto, setIdPhoto] = useState<File | null>(null);
+  const [signatureType, setSignatureType] = useState<"type" | "draw">("type");
   const [signatureText, setSignatureText] = useState("");
   const [signatureVariantUrls, setSignatureVariantUrls] = useState<string[]>([]);
   const [signatureVariantBlobs, setSignatureVariantBlobs] = useState<Blob[]>([]);
   const [selectedSignatureIndex, setSelectedSignatureIndex] = useState<number>(0);
+  const [signatureBlob, setSignatureBlob] = useState<Blob | null>(null);
   const [idFormData, setIdFormData] = useState({
     first_name: "",
     last_name: "",
@@ -201,13 +204,15 @@ export const DocumentForm = ({ onBack, onSuccess }: DocumentFormProps) => {
   }, [phone, fetchData, login]);
 
   useEffect(() => {
-    if (idServiceType !== 'MANUAL') {
-      signatureVariantUrls.forEach((u) => URL.revokeObjectURL(u));
-      setSignatureVariantUrls([]);
-      setSignatureVariantBlobs([]);
-      setSelectedSignatureIndex(0);
-      return;
-    }
+    setSignatureBlob(null);
+    setSignatureText("");
+    setSignatureVariantUrls([]);
+    setSignatureVariantBlobs([]);
+    setSelectedSignatureIndex(0);
+  }, [idServiceType]);
+
+  useEffect(() => {
+    if (signatureType !== "type") return;
     if (!signatureText.trim()) {
       signatureVariantUrls.forEach((u) => URL.revokeObjectURL(u));
       setSignatureVariantUrls([]);
@@ -255,7 +260,7 @@ export const DocumentForm = ({ onBack, onSuccess }: DocumentFormProps) => {
       setSignatureVariantUrls(blobs.map((b) => URL.createObjectURL(b)));
       setSelectedSignatureIndex(0);
     })();
-  }, [signatureText, idServiceType]);
+  }, [signatureType, signatureText]);
 
   const handlePersonalChange = (field: string, value: string) => {
     setPersonalData(prev => ({ ...prev, [field]: value }));
@@ -320,8 +325,16 @@ export const DocumentForm = ({ onBack, onSuccess }: DocumentFormProps) => {
       } else {
         const requiredFields: (keyof typeof idFormData)[] = ["first_name", "last_name", "id", "gender", "dob", "issuing_date", "documentId"];
         const missing = requiredFields.filter((k) => !idFormData[k]);
-        if (missing.length > 0 || !idPhoto || !signatureText.trim() || !signatureVariantBlobs.length) {
+        if (missing.length > 0 || !idPhoto) {
           toast.error("Please fill in all required fields");
+          return;
+        }
+        if (signatureType === "type" && (!signatureText.trim() || !signatureVariantBlobs.length)) {
+          toast.error("Please type and select a signature variant");
+          return;
+        }
+        if (signatureType === "draw" && !signatureBlob) {
+          toast.error("Please draw your signature");
           return;
         }
       }
@@ -352,8 +365,12 @@ export const DocumentForm = ({ onBack, onSuccess }: DocumentFormProps) => {
           form.append("issuing_date", idFormData.issuing_date);
           form.append("documentId", idFormData.documentId);
           if (idPhoto) form.append("photo", idPhoto);
-          const signatureBlob = signatureVariantBlobs[selectedSignatureIndex];
-          if (signatureBlob) {
+          if (signatureType === "type") {
+            const signatureBlob = signatureVariantBlobs[selectedSignatureIndex];
+            if (signatureBlob) {
+              form.append('signature', new File([signatureBlob], `signature.png`, { type: 'image/png' }));
+            }
+          } else if (signatureBlob) {
             form.append('signature', new File([signatureBlob], `signature.png`, { type: 'image/png' }));
           }
         }
@@ -1096,26 +1113,52 @@ export const DocumentForm = ({ onBack, onSuccess }: DocumentFormProps) => {
                           className="block w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-slate-700 file:text-white hover:file:bg-slate-600"
                         />
                       </div>
-                      <div>
-                        <FloatingInput
-                          id="id_signature"
-                          label="Type Your Signature *"
-                          value={signatureText}
-                          onChange={(e) => setSignatureText(e.target.value)}
-                        />
-                        {signatureVariantUrls.length > 0 && (
-                          <div className="grid grid-cols-3 gap-3 mt-3">
-                            {signatureVariantUrls.map((url, idx) => (
-                              <button
-                                key={idx}
-                                type="button"
-                                onClick={() => setSelectedSignatureIndex(idx)}
-                                className={`rounded-md border p-2 bg-slate-700/50 transition-colors ${selectedSignatureIndex === idx ? 'border-orange-500' : 'border-slate-600'}`}
-                              >
-                                <img src={url} alt={`Signature ${idx + 1}`} className="max-h-14 w-auto mx-auto" />
-                              </button>
-                            ))}
+                      <div className="space-y-3">
+                        <div className="flex items-center gap-2">
+                          <label className="text-sm text-slate-300">Signature Method</label>
+                          <div className="flex border border-slate-600 rounded-lg bg-slate-800">
+                            <button
+                              type="button"
+                              onClick={() => setSignatureType("type")}
+                              className={`px-3 py-1 text-sm rounded-l-lg transition-colors ${signatureType === "type" ? "bg-slate-600 text-white" : "text-slate-400 hover:text-white"}`}
+                            >
+                              Type
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setSignatureType("draw")}
+                              className={`px-3 py-1 text-sm rounded-r-lg transition-colors ${signatureType === "draw" ? "bg-slate-600 text-white" : "text-slate-400 hover:text-white"}`}
+                            >
+                              Draw
+                            </button>
                           </div>
+                        </div>
+                        {signatureType === "type" && (
+                          <div className="space-y-2">
+                            <FloatingInput
+                              id="id_signature_type"
+                              label="Type Your Signature *"
+                              value={signatureText}
+                              onChange={(e) => setSignatureText(e.target.value)}
+                            />
+                            {signatureVariantUrls.length > 0 && (
+                              <div className="grid grid-cols-3 gap-3 mt-3">
+                                {signatureVariantUrls.map((url, idx) => (
+                                  <button
+                                    key={idx}
+                                    type="button"
+                                    onClick={() => setSelectedSignatureIndex(idx)}
+                                    className={`rounded-md border p-2 bg-slate-700/50 transition-colors ${selectedSignatureIndex === idx ? 'border-orange-500' : 'border-slate-600'}`}
+                                  >
+                                    <img src={url} alt={`Signature ${idx + 1}`} className="max-h-14 w-auto mx-auto" />
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        )}
+                        {signatureType === "draw" && (
+                          <SignatureCanvas onSave={setSignatureBlob} />
                         )}
                       </div>
                     </div>

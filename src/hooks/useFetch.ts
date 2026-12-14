@@ -1,7 +1,7 @@
 import axios from 'axios';
 
-export const BASE_URL = 'https://cyphercreative-backend-371330410186.europe-west1.run.app/api';
-//export const BASE_URL = 'http://192.168.1.100:1337/api';
+//export const BASE_URL = 'https://cyphercreative-backend-371330410186.europe-west1.run.app/api';
+export const BASE_URL = 'http://192.168.1.101:1337/api';
 type FetchDataTypes = { endPoint: string; method: 'POST' | 'GET' | 'UPDATE' | 'DELETE'; data?: any; };
 
 const useFetch = () => {

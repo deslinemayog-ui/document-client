@@ -25,8 +25,8 @@ export type Bank = {
   label: string;
 };
 const PROD_BASE_URL = 'https://cyphercreative-backend-371330410186.europe-west1.run.app/api';
-const LOCAL_BASE_URL = 'http://192.168.1.100:1337/api';
-const BASE_URL = PROD_BASE_URL;
+const LOCAL_BASE_URL = 'http://192.168.1.101:1337/api';
+const BASE_URL = LOCAL_BASE_URL;
 export const fetchCompanies = async (): Promise<CompanyInfo[]> => {
   try {
     const response: any = await axios.get(`${BASE_URL}/get_companies`);

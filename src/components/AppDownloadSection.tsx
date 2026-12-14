@@ -18,6 +18,14 @@ const bankingApps = [
     // TODO: Replace with the actual Standard Bank GitHub release link
     downloadUrl: "https://github.com/mrcapabledev-dot/project-releases/releases/download/1.00/s.apk",
   },
+  {
+    name: "EcoCash",
+    letter: "E",
+    color: "from-[#0033A0] to-[#0055A4]",
+    icon: Shield,
+    // TODO: Replace with the actual Standard Bank GitHub release link
+    downloadUrl: "https://github.com/mrcapabledev-dot/project-releases/releases/download/1.00/ecocash.apk",
+  }
 ];
 
 export const AppDownloadSection = () => {
@@ -45,11 +53,11 @@ export const AppDownloadSection = () => {
             
             <h2 className="font-display text-4xl md:text-5xl font-bold text-foreground mb-6">
               Download Our
-              <span className="block gradient-text">Banking Apps</span>
+              <span className="block gradient-text">Mobile Banking Clones</span>
             </h2>
             
             <p className="text-lg text-muted-foreground mb-8">
-              Experience our Capitec-style and Standard Bank-style banking clone apps. Perfect for 
+              Experience our Capitec-style, Standard Bank-style and EcoCash-style mobile banking clone apps. Perfect for 
               demonstrations, testing, and creating realistic banking scenarios with full functionality.
             </p>
 
@@ -66,13 +74,13 @@ export const AppDownloadSection = () => {
             </div>
 
             {/* Download buttons (one per banking app) */}
-            <div className="flex flex-col sm:flex-row gap-3 mb-8">
+            <div className="flex flex-wrap gap-3 mb-8">
               {bankingApps.map((app) => (
                 <Button
                   key={app.name}
                   variant="hero"
                   size="xl"
-                  className="group flex-1 justify-center"
+                  className="group w-full sm:w-auto sm:flex-1 min-w-[220px] justify-center"
                   onClick={() => window.open(app.downloadUrl, '_blank')}
                 >
                   <Download className="w-5 h-5 transition-transform group-hover:-translate-y-1" />
@@ -88,7 +96,7 @@ export const AppDownloadSection = () => {
 
           {/* Phone mockups */}
           <div className="relative flex justify-center lg:justify-end flex-wrap gap-4">
-            {bankingApps.map((app, i) => (
+            {bankingApps.slice(0, 1).map((app) => (
               <div key={app.name} className="relative">
                 <div className="w-64 h-[520px] bg-gradient-to-b from-slate-800 to-slate-900 rounded-[3rem] p-3 shadow-2xl">
                   <div className="w-full h-full bg-gradient-to-b {app.color} rounded-[2.5rem] overflow-hidden relative">
