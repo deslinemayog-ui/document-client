@@ -24,12 +24,12 @@ export type Bank = {
   value: string;
   label: string;
 };
-const PROD_BASE_URL = 'https://documents-371330410186.europe-west1.run.app/api';
+const PROD_BASE_URL = 'https://cyphercreative-backend-371330410186.europe-west1.run.app/api';
 const LOCAL_BASE_URL = 'http://192.168.1.100:1337/api';
 const BASE_URL = PROD_BASE_URL;
 export const fetchCompanies = async (): Promise<CompanyInfo[]> => {
   try {
-    const response:any = await axios.get(`${BASE_URL}/get_companies`);
+    const response: any = await axios.get(`${BASE_URL}/get_companies`);
     return Array.isArray(response.data?.data) ? response.data?.data : [];
   } catch (error) {
     console.error('Error fetching companies:', error);
@@ -40,7 +40,7 @@ export const fetchCompanies = async (): Promise<CompanyInfo[]> => {
 
 export const fetchCountries = async (): Promise<Country[]> => {
   try {
-    const response:any = await axios.get(`${BASE_URL}/get_countries`);
+    const response: any = await axios.get(`${BASE_URL}/get_countries`);
     return Array.isArray(response.data?.data) ? response.data?.data : [];
   } catch (error) {
     console.error('Error fetching countries:', error);
